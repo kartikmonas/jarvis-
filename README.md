@@ -1,42 +1,29 @@
-# Jarvis — OpenRouter + Gemini AI companion
+# Jarvis — OpenRouter Gemini AI
 
-Jarvis uses OpenRouter to call Gemini models, with local SQLite chat history, long-conversation memory, and file uploads.
+Personal AI chatbot using Gemini through OpenRouter, with private password-protected chat history, file uploads, and SQLite-backed long-chat memory.
 
-## Run locally
+## Deploy online with Render
 
-Requires Node.js 20 or newer.
+1. Push this repository to GitHub and sign in to [Render](https://render.com).
+2. In Render, choose **New → Blueprint** and select this repository. Render reads `render.yaml` to create the Node web service and persistent disk.
+3. Set the secret environment variables when prompted:
+   - `OPENROUTER_API_KEY`: your private OpenRouter key.
+   - `APP_PASSWORD`: choose a strong, unique password of at least 16 characters. The site asks for this before loading private chats.
+4. Deploy and open the `onrender.com` URL Render provides. The free/static GitHub Pages site cannot run this backend.
+
+The Blueprint mounts persistent storage at `/opt/render/project/src/data` for SQLite and uploads. Render persistent disks may require a paid plan; check current Render pricing. Without persistent storage, local SQLite/uploads can be lost when an instance restarts or redeploys.
+
+## Local development
+
+Requires Node.js 20+:
 
 ```bash
 npm install
 cp .env.example .env
 ```
 
-Add your private OpenRouter API key to `.env`:
+Set `OPENROUTER_API_KEY` and `APP_PASSWORD` in `.env`, then run `npm start` and open **http://127.0.0.1:3000**. Keep the `.env` file private; it is ignored by Git.
 
-```env
-OPENROUTER_API_KEY=your_private_key
-OPENROUTER_MODEL=google/gemini-2.5-flash
-OPENROUTER_MAX_OUTPUT_TOKENS=8192
-```
+## Limits and safety
 
-Create/manage the key in your OpenRouter account. Never paste the real key into chat, frontend code, or a public GitHub commit. Keep it only in the untracked `.env` file or your deployment's server-side secret settings.
-
-Start Jarvis and open **http://127.0.0.1:3000**:
-
-```bash
-npm start
-```
-
-## Model choices
-
-`OPENROUTER_MODEL` is an OpenRouter model ID. The default is `google/gemini-2.5-flash`; use another Gemini model ID available to your OpenRouter account if needed. OpenRouter routes requests to the selected provider/model. Availability, model capabilities, context windows, pricing, quotas, and rate limits depend on that model and provider.
-
-## Long conversations and token limits
-
-The full transcript stays in SQLite. Older messages are periodically compressed into a persistent summary; recent turns and the summary are sent as context. This helps long conversations continue, but summaries are not verbatim recall. There are no unlimited tokens: the selected model/provider imposes input/output limits, and OpenRouter account credits or rate limits may apply. `OPENROUTER_MAX_OUTPUT_TOKENS` sets the requested reply cap (default 8192), but the provider/model can enforce a lower maximum.
-
-## Files
-
-Attach up to five files per message (6 MB each): PNG, JPG/JPEG, WEBP, PDF, TXT, MD, CSV, or JSON. Images are sent as OpenRouter multimodal image content; PDFs and text files are extracted and sent as text. The selected model must support image input to analyze images. Scanned PDFs may not contain selectable text.
-
-GitHub Pages only serves static files and cannot run this backend. Before public deployment, configure HTTPS, authentication, rate limiting, persistent storage, and a private server-side API key.
+OpenRouter model availability, supported inputs, context/output limits, quotas, and costs are set by the selected model/provider. `OPENROUTER_MAX_OUTPUT_TOKENS` only requests a maximum. File uploads support up to five PNG/JPG/WEBP/PDF/TXT/MD/CSV/JSON files, 6 MB each. Use HTTPS in production; the Render URL provides HTTPS. Do not commit provider keys or app passwords.
