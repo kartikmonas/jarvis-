@@ -1,38 +1,26 @@
 # Jarvis — your personal AI friend
 
-Jarvis is a private personal chatbot that behaves like a supportive friend, remembers context inside each conversation, and stores conversation history locally in SQLite.
+Jarvis is a personal chat assistant with a friendly Hinglish-capable AI, file attachments, and local SQLite chat history. The interface uses a familiar modern AI-chat layout while keeping its own Jarvis identity.
 
-## Run it locally
+## Run locally
+
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
 cp .env.example .env
 ```
 
-Add your private API key to `.env`:
-
-```env
-OPENAI_API_KEY=your_key_here
-OPENAI_MODEL=gpt-4o-mini
-```
-
-Then start it:
+Set `OPENAI_API_KEY` in `.env`, then start:
 
 ```bash
 npm start
 ```
 
-Open **http://127.0.0.1:3000**.
+Open **http://127.0.0.1:3000**. Do not open `index.html` directly: the chat and upload features require the local server. The database and uploaded files are created under `data/` and stay on this computer.
 
-## Personal friend behavior
+## File attachments
 
-The chatbot is prompted to:
+Attach up to five files per message (6 MB each): PNG, JPG/JPEG, WEBP, PDF, TXT, MD, CSV, or JSON. Images are sent to the configured vision-capable AI model; PDFs and text documents are extracted and included as context. Scanned PDFs may not contain readable text. Files are stored locally in `data/uploads/`, and metadata is saved in SQLite.
 
-- reply naturally in the user's language
-- mix English and Hinglish when appropriate
-- be warm, playful, practical, and non-judgmental
-- keep up with the last 30 messages in the current conversation
-- respond gently during stress or difficult moments
-- avoid pretending to have real human feelings or experiences
-
-Keep `.env` private. Never commit API keys to GitHub. Jarvis is an AI companion and should not replace a real friend or professional support.
+Keep `.env` private and never commit API keys. GitHub Pages serves static websites only and cannot run this backend. Before hosting the app on a public server, add authentication, request rate limiting, and protected persistent storage; the default bind address is localhost for personal use.
