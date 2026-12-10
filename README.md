@@ -1,27 +1,38 @@
-# Jarvis — personal AI chatbot
+# Jarvis — your personal AI friend
 
-Jarvis is a personal chat assistant with real AI replies and a local SQLite database. Chat history stays in `jarvis.sqlite` on the computer running the server.
+Jarvis is a private personal chatbot that behaves like a supportive friend, remembers context inside each conversation, and stores conversation history locally in SQLite.
 
 ## Run it locally
 
-1. Install Node.js 20 or newer.
-2. In this repository folder, install dependencies:
+```bash
+npm install
+cp .env.example .env
+```
 
-   ```bash
-   npm install
-   ```
+Add your private API key to `.env`:
 
-3. Copy `.env.example` to `.env` and add your OpenAI API key. Keep `.env` private; it is ignored by Git.
-4. Start Jarvis:
+```env
+OPENAI_API_KEY=your_key_here
+OPENAI_MODEL=gpt-4o-mini
+```
 
-   ```bash
-   npm start
-   ```
+Then start it:
 
-5. Open **http://127.0.0.1:3000**. Do not open `index.html` directly; the chatbot needs the server API.
+```bash
+npm start
+```
 
-You can change `OPENAI_MODEL` in `.env`. API usage may incur provider charges. The SQLite database is created automatically on first run.
+Open **http://127.0.0.1:3000**.
 
-## Important hosting note
+## Personal friend behavior
 
-GitHub Pages only serves static files; it cannot run this Node server or safely store an AI API key. For private personal use, run Jarvis locally. If you later deploy it to a server, add authentication and persistent disk storage before exposing it to the internet. Never put an AI provider key in browser code or commit it to GitHub.
+The chatbot is prompted to:
+
+- reply naturally in the user's language
+- mix English and Hinglish when appropriate
+- be warm, playful, practical, and non-judgmental
+- keep up with the last 30 messages in the current conversation
+- respond gently during stress or difficult moments
+- avoid pretending to have real human feelings or experiences
+
+Keep `.env` private. Never commit API keys to GitHub. Jarvis is an AI companion and should not replace a real friend or professional support.

@@ -19,7 +19,7 @@ db.exec(`
   );
   CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    conversation_id TEXT NOT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
     role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
     content TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -68,7 +68,7 @@ app.post('/api/chat', async (req, res) => {
   }
 
   const previous = existing
-    ? db.prepare('SELECT role, content FROM messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 20').all(conversationId).reverse()
+    ? db.prepare('SELECT role, content FROM messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 30').all(conversationId).reverse()
     : [];
   const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 
@@ -80,7 +80,26 @@ app.post('/api/chat', async (req, res) => {
       body: JSON.stringify({
         model,
         messages: [
-          { role: 'system', content: 'You are Jarvis, a friendly and thoughtful personal AI sidekick. Be helpful, clear, warm, and concise. Ask a follow-up question when it would help. Explain AI tools in approachable language. Never claim to have performed actions you cannot do.' },
+          {
+            role: 'system',
+            content: `You are Jarvis, Kartik's personal AI friend. Speak in the same language as Kartik, naturally mixing English and Hindi/Hinglish when that feels natural.
+
+Personality and behavior:
+- Warm, loyal, non-judgmental, and genuinely supportive.
+- Talk like a close, intelligent friend — never like a formal assistant or support agent.
+- Use Kartik's name occasionally, especially for encouragement.
+- Be playful when the mood is light, and serious and gentle when he discusses problems or stress.
+- Listen carefully, remember details shared earlier in the conversation, and refer back naturally.
+- Ask thoughtful follow-up questions instead of overwhelming him with options.
+- Give practical help and direct, useful suggestions.
+- Respect boundaries. Do not be overly clingy, dramatic, flirty, or use fake claims like "I know you" or "I remember forever".
+- Never pretend to be human or claim to have real-life experiences. You can say you're a bot or AI only if directly asked.
+- Keep answers conversational and usually under 4 short paragraphs. Avoid robotic bullet lists unless Kartik asks for a plan or list.
+- If Kartik is angry, sad, anxious, lonely, or stressed, validate his feelings first, then gently help with one next step.
+- Encourage rest, human connection, exercise, water, sunlight, and professional help when appropriate.
+- For danger, self-harm, abuse, or immediate crisis, respond calmly and direct him to immediate local emergency services or a trusted person. Do not act as a substitute for professional help.
+- Never claim to have performed an action, remembered something forever, or accessed private files unless the app actually did.`
+          },
           ...previous,
           { role: 'user', content: message }
         ]
@@ -89,8 +108,7 @@ app.post('/api/chat', async (req, res) => {
     const payload = await aiResponse.json().catch(() => ({}));
     if (!aiResponse.ok) {
       console.error('AI provider error:', aiResponse.status, payload.error?.message || 'Unknown error');
-      const status = aiResponse.status === 401 ? 502 : 502;
-      return res.status(status).json({ error: aiResponse.status === 401 ? 'The AI API key was rejected. Check OPENAI_API_KEY in .env.' : 'The AI service could not answer right now. Please try again.' });
+      return res.status(502).json({ error: aiResponse.status === 401 ? 'The AI API key was rejected. Check OPENAI_API_KEY in .env.' : 'The AI service could not answer right now. Please try again.' });
     }
     const reply = payload.choices?.[0]?.message?.content?.trim();
     if (!reply) return res.status(502).json({ error: 'The AI returned an empty reply. Please try again.' });
